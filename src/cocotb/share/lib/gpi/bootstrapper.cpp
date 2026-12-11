@@ -109,6 +109,14 @@ static int load_bootstrap() {
 extern "C" {
 
 COCOTB_EXPORT void cocotb_bootstrap_entry() {
+    // A simulator supporting both VPI and VHPI may run both startup arrays
+    // of this library (IEEE 1800-2017 36.9.1); bootstrap only once.
+    static bool bootstrapped = false;
+    if (bootstrapped) {
+        return;
+    }
+    bootstrapped = true;
+
     if (load_bootstrap() < 0) {
         exit(EXIT_FAILURE);
     }
