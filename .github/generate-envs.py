@@ -166,7 +166,7 @@ ENVS = [
     {
         "lang": "verilog",
         "sim": "nvc",
-        "sim-version": "nvc-sv-0.25.0",
+        "sim-version": "nvc-sv-0.26.0",
         "os": "ubuntu-22.04",
         "python-version": "3.12",
         "group": "ci-free",

@@ -15,7 +15,7 @@ all:
 	@echo "Skipping test due to TOPLEVEL_LANG=$(TOPLEVEL_LANG) not being verilog"
 clean::
 else
-ifeq ($(filter xcelium ius verilator,$(shell echo $(SIM) | tr A-Z a-z)),)
+ifeq ($(filter xcelium ius verilator nvc,$(shell echo $(SIM) | tr A-Z a-z)),)
 all::
 	@echo "Skipping simulator $(SIM) because it might not support SV interface references"
 clean::
