@@ -162,6 +162,15 @@ ENVS = [
         "python-version": "3.9",
         "group": "experimental",
     },
+    # Verilog toplevels on NVC need nvc-sv, a fork of NVC, for now
+    {
+        "lang": "verilog",
+        "sim": "nvc",
+        "sim-version": "nvc-sv-0.25.0",
+        "os": "ubuntu-22.04",
+        "python-version": "3.12",
+        "group": "ci-free",
+    },
     # Test Verilator on Ubuntu
     {
         "lang": "verilog",

@@ -228,7 +228,7 @@ jobs:
       with:
         version: ${{matrix.sim-version}}
     - name: Set up NVC (Ubuntu, source)
-      if: startsWith(matrix.os, 'ubuntu') && matrix.sim == 'nvc' && (!startsWith(matrix.sim-version, 'r') || matrix.cc == 'clang')
+      if: startsWith(matrix.os, 'ubuntu') && matrix.sim == 'nvc' && !startsWith(matrix.sim-version, 'nvc-sv-') && (!startsWith(matrix.sim-version, 'r') || matrix.cc == 'clang')
       run: |
         sudo apt install -y --no-install-recommends llvm-dev libdw-dev flex
         git clone --depth=1 --no-single-branch https://github.com/nickg/nvc.git
@@ -240,6 +240,21 @@ jobs:
         ../configure
         make -j $(nproc)
         sudo make install
+    - name: Set up NVC (Ubuntu, nvc-sv release)
+      if: startsWith(matrix.os, 'ubuntu') && matrix.sim == 'nvc' && startsWith(matrix.sim-version, 'nvc-sv-')
+      env:
+        SIM_VERSION: ${{matrix.sim-version}}
+      run: |
+        version="${SIM_VERSION#nvc-sv-}"
+        archive="nvc-sv-sim-${version}-linux-x64.tar.gz"
+        url="https://github.com/chgentso/nvc-sv/releases/download/${version}"
+        mkdir -p "$RUNNER_TEMP/nvc-sv"
+        cd "$RUNNER_TEMP/nvc-sv"
+        curl -fsSL --retry 3 -O "${url}/${archive}" -O "${url}/SHA256SUMS"
+        sha256sum --check --ignore-missing SHA256SUMS
+        tar -xzf "${archive}"
+        # compat/ holds a link named nvc to the nvc-sv program.
+        echo "$RUNNER_TEMP/nvc-sv/nvc-sv-sim-${version}-linux-x64/compat" >> "$GITHUB_PATH"
 
       # Windows Testing
     - name: Test (Windows)
