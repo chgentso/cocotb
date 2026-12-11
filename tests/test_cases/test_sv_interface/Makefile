@@ -11,12 +11,15 @@ COCOTB_TOPLEVEL = top
 # Icarus Verilog sees SV interfaces as vpiModule but doesn't discover signals inside them
 # Verilator sees SV interfaces as vpiModule and discovers signals inside them
 # Commercial simulators all see SV interfaces as vpiInterface and discover signals inside them
+# NVC sees SV interfaces as vpiInterface and discovers signals inside them
 
 
 ifneq ($(TOPLEVEL_LANG),verilog)
 all:
 	@echo "Skipping test due to TOPLEVEL_LANG=$(TOPLEVEL_LANG) not being verilog"
 clean::
+else ifeq ($(shell echo $(SIM) | tr A-Z a-z),nvc)
+include $(shell cocotb-config --makefiles)/Makefile.sim
 else
 ifeq ($(filter questa xcelium ius vcs riviera activehdl verilator,$(shell echo $(SIM) | tr A-Z a-z)),)
 all::

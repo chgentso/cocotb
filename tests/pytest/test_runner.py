@@ -211,7 +211,7 @@ def test_runner(
     sim != "nvc", reason="Skipping test because it is only for the NVC simulator"
 )
 def test_nvc_verilog_build(tmp_path):
-    # cocotb can't test a Verilog toplevel on NVC, so only analysis is checked.
+    # Check analysis of a SystemVerilog source with defines and include directories.
     get_runner(sim).build(
         sources=[runner_design_dir / "runner.sv"],
         defines={"DEFINE": 4, "DEFINE_STR": string_define_value},

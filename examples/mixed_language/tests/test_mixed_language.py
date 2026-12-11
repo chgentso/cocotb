@@ -24,7 +24,7 @@ LANGUAGE = os.environ["TOPLEVEL_LANG"].lower().strip()
     reason="NVC versions prior to 1.20 abort when accessing a Verilog instance through VHPI",
 )
 @cocotb.xfail(
-    cocotb.SIM_NAME.lower().startswith("nvc"),
+    cocotb.SIM_NAME.lower().startswith("nvc") and LANGUAGE == "vhdl",
     reason="NVC's VHPI exposes only the ports of Verilog instances, with NVC-internal types (nickg/nvc#1618)",
 )
 @cocotb.xfail(

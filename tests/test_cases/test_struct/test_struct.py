@@ -13,9 +13,7 @@ SIM_NAME = cocotb.SIM_NAME.lower()
 
 
 @cocotb.test(
-    expect_error=(
-        AttributeError if SIM_NAME.startswith(("icarus", "ghdl", "nvc")) else ()
-    ),
+    expect_error=(AttributeError if SIM_NAME.startswith(("icarus", "ghdl")) else ()),
 )
 async def test_packed_struct_format(dut):
     """Test that the correct objects are returned for a struct"""
@@ -47,9 +45,7 @@ is_riviera_2024_04 = (
 # Riviera-PRO 2022.10 - 2023.10 ignores writes to the packed struct.
 # Riviera-PRO 2024.04 crashes.
 @cocotb.test(
-    expect_error=(
-        AttributeError if SIM_NAME.startswith(("icarus", "ghdl", "nvc")) else ()
-    ),
+    expect_error=(AttributeError if SIM_NAME.startswith(("icarus", "ghdl")) else ()),
     expect_fail=(
         SIM_NAME.startswith("riviera")
         and RivieraVersion(cocotb.SIM_VERSION) >= "2022.10"

@@ -533,7 +533,14 @@ For simulator-specific limitations when running with the :ref:`Python Runner <ho
 see :class:`cocotb_tools.runner.Nvc`.
 
 As of NVC 1.20, Verilog sources can be used in designs with a VHDL toplevel.
-A Verilog toplevel is not supported.
+
+A Verilog or SystemVerilog toplevel (:make:var:`TOPLEVEL_LANG` set to ``verilog``) is accessed through VPI.
+This needs a build of NVC which runs the VPI startup routines of the libraries loaded with ``--load``,
+such as ``nvc-sv``, a `fork of NVC <https://github.com/chgentso/nvc-sv>`_ which adds SystemVerilog support.
+Put a program named ``nvc`` which starts it on the ``PATH``; the release archives of ``nvc-sv`` contain one in ``compat/``.
+Files ending in ``.sv`` are analyzed as SystemVerilog, other files in :make:var:`VERILOG_SOURCES` as Verilog.
+Verilog files without a ```timescale`` directive use :make:var:`COCOTB_HDL_TIMEUNIT` and :make:var:`COCOTB_HDL_TIMEPRECISION`.
+VHDL instances below a Verilog toplevel are accessed through VHPI.
 
 .. _sim-nvc-issues:
 

@@ -33,6 +33,10 @@ async def test_sv_intf_arr_type(dut):
 
     if cocotb.SIM_NAME.lower().startswith(("xmsim", "modelsim", "riviera")):
         assert isinstance(dut.sv_if_arr, ArrayObject)
+    elif cocotb.SIM_NAME.lower().startswith("nvc"):
+        # NVC gives an array of interface instances its own VPI object
+        # (vpiInterfaceArray)
+        assert isinstance(dut.sv_if_arr, ArrayObject)
     else:
         # This is correct
         assert isinstance(dut.sv_if_arr, HierarchyArrayObject)

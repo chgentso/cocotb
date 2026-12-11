@@ -1610,13 +1610,15 @@ class Nvc(Runner):
 
        * Supports specifying a particular entity architecture by setting hdl_toplevel to {entity}-{arch}.
        * Does not support the ``pre_cmd`` argument to :meth:`~Runner.test`.
-       * Does not support the ``timescale`` argument to :meth:`~Runner.build` or :meth:`~Runner.test`.
+       * Does not support the ``timescale`` argument to :meth:`~Runner.test`.
+         The ``timescale`` argument to :meth:`~Runner.build` sets the timescale of Verilog sources without a ```timescale`` directive, if NVC has a ``--timescale`` option.
        * Verilog sources must end in ``.v`` or ``.sv``, even when tagged with :class:`Verilog`.
+       * A Verilog toplevel is accessed through VPI, which needs an NVC that runs the VPI startup routines of libraries loaded with ``--load``, such as ``nvc-sv``.
     """
 
     supported_gpi_interfaces: ClassVar[dict[str, list[str]]] = {
         "vhdl": ["vhpi"],
-        "verilog": ["vhpi"],
+        "verilog": ["vpi", "vhpi"],
     }
 
     def __init__(self) -> None:
@@ -1634,11 +1636,17 @@ class Nvc(Runner):
         else:
             self._preserve_case = []
 
+    def _default_gpi_interface(self, lang: str) -> str:
+        # Below a VHDL toplevel, Verilog instances are accessed through VHPI.
+        if lang == "verilog" and self.hdl_toplevel_lang == "vhdl":
+            return "vhpi"
+        return super()._default_gpi_interface(lang)
+
     def _set_env_test(self) -> None:
         super()._set_env_test()
         if "COCOTB_TRUST_INERTIAL_WRITES" not in self.env:
             self.env["COCOTB_TRUST_INERTIAL_WRITES"] = "1"
-        self.env["GPI_IMPL"] = cocotb_tools.config.gpi_impl("nvc", "vhpi")
+        self.env["GPI_IMPL"] = cocotb_tools.config.gpi_impl("nvc", *self.gpi_interfaces)
 
     def _simulator_in_path(self) -> None:
         if shutil.which("nvc") is None:
@@ -1652,6 +1660,16 @@ class Nvc(Runner):
 
     def _get_parameter_options(self, parameters: Mapping[str, object]) -> _Command:
         return [f"-g{name}={value}" for name, value in parameters.items()]
+
+    def _has_timescale_option(self) -> bool:
+        # Only NVC builds supporting Verilog toplevels have --timescale.
+        help_str = subprocess.run(
+            ["nvc", "--help"],
+            check=True,
+            text=True,
+            stdout=subprocess.PIPE,
+        ).stdout
+        return "--timescale=" in help_str
 
     def _use_external_viewer(self) -> bool:
         return True
@@ -1669,15 +1687,17 @@ class Nvc(Runner):
                 )
 
         for arg in self._build_args:
-            if arg.tag not in (VHDL, None):
+            if arg.tag not in (VHDL, Verilog, None):
                 raise ValueError(
-                    f"{type(self).__qualname__} only supports VHDL build_args. {arg.value!r} will not be applied."
+                    f"{type(self).__qualname__} only supports VHDL and Verilog build_args. {arg.value!r} will not be applied."
                 )
 
         verilog_args: _Command = []
         if any(source.tag is Verilog for source in sources):
             verilog_args += self._get_include_options(self.includes)
             verilog_args += self._get_define_options(self.defines)
+            if self.timescale is not None and self._has_timescale_option():
+                verilog_args += ["--timescale={}/{}".format(*self.timescale)]
 
         cmds = [
             [
@@ -1711,7 +1731,7 @@ class Nvc(Runner):
             + self._get_parameter_options(self.parameters)
             + ["-r"]
             + self.test_args
-            + ["--load=" + cocotb_tools.config.lib_entry("vhpi", "nvc")]
+            + ["--load=" + cocotb_tools.config.lib_entry(self.gpi_interfaces[0], "nvc")]
             + self.plusargs
             + ([f"--wave={self._waves_file()}"] if self.waves or self.gui else [])
             + self._get_sim_cmd_suffix(),

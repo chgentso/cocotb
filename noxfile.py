@@ -50,6 +50,7 @@ def simulator_support_matrix() -> list[tuple[str, str, str]]:
         ("dsim", "verilog", "vpi"),
         ("ghdl", "vhdl", "vpi"),
         ("icarus", "verilog", "vpi"),
+        ("nvc", "verilog", "vpi"),
         ("nvc", "vhdl", "vhpi"),
         ("questa", "vhdl", "fli"),
         ("verilator", "verilog", "vpi"),

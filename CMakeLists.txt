@@ -289,6 +289,7 @@ set(NVC_EXTRA_LIBS "")
 if(WIN32)
     set(NVC_EXTRA_LIBS nvcvhpi)
 endif()
+add_vpi_library(NVC NVC EXTRA_LIBS ${NVC_EXTRA_LIBS})
 add_vhpi_library(NVC NVC EXTRA_LIBS ${NVC_EXTRA_LIBS})
 
 set(ALDEC_EXTRA_LIBS "")
@@ -328,6 +329,7 @@ if(WIN32)
     add_dependencies(gpi_impl_modelsim_vhpi modelsim_import_lib)
     add_dependencies(gpi_impl_modelsim_fli modelsim_import_lib)
     add_dependencies(gpi_impl_ghdl_vpi ghdl_import_lib)
+    add_dependencies(gpi_impl_nvc_vpi nvcvhpi_import_lib)
     add_dependencies(gpi_impl_nvc_vhpi nvcvhpi_import_lib)
     add_dependencies(gpi_impl_aldec_vpi aldec_import_lib)
     add_dependencies(gpi_impl_aldec_vhpi aldec_import_lib)
@@ -340,6 +342,7 @@ if(SKBUILD AND NOT SKBUILD_STATE STREQUAL "editable")
         gpi_impl_icarus_vpi gpi_impl_modelsim_vpi gpi_impl_modelsim_vhpi
         gpi_impl_modelsim_fli gpi_impl_ghdl_vpi gpi_impl_aldec_vpi
         gpi_impl_aldec_vhpi gpi_impl_nvc_vhpi)
+    list(APPEND SIM_TARGETS gpi_impl_nvc_vpi)
 
     if(UNIX)
         list(APPEND SIM_TARGETS
